@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBuddy - Daily Tasks & Reminders</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login/Signup Screen -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>StudyBuddy</h1>
+                <p>Your Academic Companion</p>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <h2>Welcome Back!</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Log In</button>
+                </form>
+                <p class="auth-switch">
+                    Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a>
+                </p>
+                <p class="auth-switch">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                </p>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" class="auth-form">
+                <h2>Create Account</h2>
+                <form onsubmit="signup(event)">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required minlength="6" placeholder="At least 6 characters">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+                </form>
+                <p class="auth-switch">
+                    Already have an account? <a href="#" onclick="showLogin()">Log In</a>
+                </p>
+            </div>
+
+            <!-- Email Verification Form -->
+            <div id="verificationForm" class="auth-form">
+                <h2><i class="fas fa-envelope-circle-check" style="color: var(--primary-color);"></i> Verify Your Email</h2>
+                <p class="verification-message">
+                    We've sent a 6-digit verification code to <strong id="verificationEmail"></strong>
+                </p>
+                <form onsubmit="verifyEmail(event)">
+                    <div class="form-group">
+                        <label for="verificationCode">Enter Verification Code</label>
+                        <div class="otp-input-container">
+                            <input type="text" maxlength="1" class="otp-input" data-index="0" oninput="handleOTPInput(event)" onkeydown="handleOTPKeydown(event)">
+                            <input type="text" maxlength="1" class="otp-input" data-index="1" oninput="handleOTPInput(event)" onkeydown="handleOTPKeydown(event)">
+                            <input type="text" maxlength="1" class="otp-input" data-index="2" oninput="handleOTPInput(event)" onkeydown="handleOTPKeydown(event)">
+                            <input type="text" maxlength="1" class="otp-input" data-index="3" oninput="handleOTPInput(event)" onkeydown="handleOTPKeydown(event)">
+                            <input type="text" maxlength="1" class="otp-input" data-index="4" oninput="handleOTPInput(event)" onkeydown="handleOTPKeydown(event)">
+                            <input type="text" maxlength="1" class="otp-input" data-index="5" oninput="handleOTPInput(event)" onkeydown="handleOTPKeydown(event)">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="verifyBtn">Verify Email</button>
+                </form>
+                <div class="verification-actions">
+                    <p class="auth-switch">
+                        Didn't receive the code? <a href="#" onclick="resendVerificationCode()">Resend Code</a>
+                    </p>
+                    <p class="auth-switch">
+                        <a href="#" onclick="showLogin()">Back to Login</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgotPasswordForm" class="auth-form">
+                <h2><i class="fas fa-key" style="color: var(--primary-color);"></i> Reset Password</h2>
+                <p class="verification-message">
+                    Enter your email address and we'll send you instructions to reset your password.
+                </p>
+                <form onsubmit="sendPasswordReset(event)">
+                    <div class="form-group">
+                        <label for="resetEmail">Email</label>
+                        <input type="email" id="resetEmail" required placeholder="Enter your email">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+                </form>
+                <p class="auth-switch">
+                    Remember your password? <a href="#" onclick="showLogin()">Back to Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden until logged in) -->
+    <div id="mainApp" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo-section">
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="logo-text">
+                            <h1>StudyBuddy</h1>
+                            <p>Your Academic Companion</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="icon-btn" onclick="toggleAlarms()" title="Alarms">
+                            <i class="fas fa-clock"></i>
+                            <span class="alarm-badge" id="alarmBadge">0</span>
+                        </button>
+                        <button class="icon-btn" onclick="toggleBossFight()" title="Fight the Boss">
+                            <i class="fas fa-dragon"></i>
+                            <span class="power-badge" id="powerBadge">0</span>
+                        </button>
+                        <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                        <button class="icon-btn" onclick="toggleNotifications()" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge">0</span>
+                        </button>
+                        <div class="user-menu">
+                            <button class="user-btn" onclick="toggleUserMenu()">
+                                <i class="fas fa-user-circle"></i>
+                                <span id="userName">User</span>
+                            </button>
+                            <div class="user-dropdown" id="userDropdown">
+                                <button onclick="logout()">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div>
+                        <h2>My Tasks</h2>
+                        <p class="subtitle">Manage your academic activities efficiently</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openTaskDialog()">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Completed</p>
+                                <p class="stat-value" id="completedCount">0</p>
+                            </div>
+                            <div class="stat-icon completed-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Pending</p>
+                                <p class="stat-value" id="pendingCount">0</p>
+                            </div>
+                            <div class="stat-icon pending-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Overdue</p>
+                                <p class="stat-value" id="overdueCount">0</p>
+                            </div>
+                            <div class="stat-icon overdue-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Completion Rate</p>
+                                <p class="stat-value" id="completionRate">0%</p>
+                            </div>
+                            <div class="stat-icon rate-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="all" onclick="switchTab('all')">
+                        <i class="fas fa-list"></i>
+                        <span>All</span>
+                        <span class="tab-badge" id="allTabCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="pending" onclick="switchTab('pending')">
+                        <i class="fas fa-clock"></i>
+                        <span>Pending</span>
+                        <span class="tab-badge" id="pendingTabCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="completed" onclick="switchTab('completed')">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Done</span>
+                        <span class="tab-badge" id="completedTabCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="overdue" onclick="switchTab('overdue')">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Overdue</span>
+                        <span class="tab-badge" id="overdueTabCount">0</span>
+                    </button>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search tasks..." oninput="filterTasks()">
+                    </div>
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="categoryFilter">Category:</label>
+                            <select id="categoryFilter" onchange="filterTasks()">
+                                <option value="all">All Categories</option>
+                                <option value="assignment">Assignment</option>
+                                <option value="study">Study</option>
+                                <option value="exam">Exam</option>
+                                <option value="project">Project</option>
+                                <option value="personal">Personal</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="priorityFilter">Priority:</label>
+                            <select id="priorityFilter" onchange="filterTasks()">
+                                <option value="all">All Priorities</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="sortBy">Sort by:</label>
+                            <select id="sortBy" onchange="filterTasks()">
+                                <option value="dueDate">Due Date</option>
+                                <option value="priority">Priority</option>
+                                <option value="created">Date Created</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks List -->
+                <div id="tasksList" class="tasks-list">
+                    <!-- Tasks will be rendered here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Task Dialog Modal -->
+        <div id="taskDialog" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="dialogTitle">Create New Task</h3>
+                    <button class="close-btn" onclick="closeTaskDialog()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="taskForm" onsubmit="saveTask(event)">
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title *</label>
+                        <input type="text" id="taskTitle" required placeholder="e.g., Complete Math Assignment">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" rows="3" placeholder="Add more details about this task..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskCategory">Category *</label>
+                            <select id="taskCategory" required>
+                                <option value="assignment">Assignment</option>
+                                <option value="study">Study</option>
+                                <option value="exam">Exam</option>
+                                <option value="project">Project</option>
+                                <option value="personal">Personal</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskPriority">Priority *</label>
+                            <select id="taskPriority" required>
+                                <option value="high">High</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskDueDate">Due Date *</label>
+                            <input type="date" id="taskDueDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="taskDueTime">Due Time</label>
+                            <input type="time" id="taskDueTime">
+                        </div>
+                    </div>
+
+                    <div class="form-group reminder-section">
+                        <div class="reminder-toggle">
+                            <label for="reminderEnabled">Enable Reminder</label>
+                            <label class="switch">
+                                <input type="checkbox" id="reminderEnabled" onchange="toggleReminderTime()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div id="reminderTimeGroup" class="form-group" style="display: none;">
+                            <label for="reminderTime">Remind me before (minutes)</label>
+                            <select id="reminderTime">
+                                <option value="15">15 minutes</option>
+                                <option value="30" selected>30 minutes</option>
+                                <option value="60">1 hour</option>
+                                <option value="120">2 hours</option>
+                                <option value="1440">1 day</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeTaskDialog()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span id="submitBtnText">Create Task</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div id="notificationsPanel" class="notifications-panel">
+            <div class="notifications-header">
+                <h3><i class="fas fa-bell"></i> Notifications & Reminders</h3>
+                <button class="close-btn" onclick="toggleNotifications()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="notifications-content" id="notificationsContent">
+                <!-- Notifications will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Boss Fight Modal -->
+        <div id="bossFightModal" class="modal">
+            <div class="modal-content boss-fight-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-dragon"></i> Battle Arena</h3>
+                    <button class="close-btn" onclick="toggleBossFight()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="boss-fight-body">
+                    <div class="boss-info">
+                        <h2 id="bossName">The Procrastination Dragon</h2>
+                        <div class="boss-image">
+                            <i class="fas fa-dragon"></i>
+                        </div>
+                        <div class="health-bar-container">
+                            <div class="health-bar-label">
+                                <span>Boss HP</span>
+                                <span id="bossHPText">1000/1000</span>
+                            </div>
+                            <div class="health-bar">
+                                <div class="health-bar-fill boss-hp" id="bossHPBar" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="battle-stats">
+                        <div class="player-info">
+                            <h3><i class="fas fa-user-graduate"></i> Your Stats</h3>
+                            <div class="stat-item">
+                                <span>Attack Power:</span>
+                                <strong id="playerPower">0</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Tasks Completed:</span>
+                                <strong id="tasksCompletedStat">0</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Total Damage Dealt:</span>
+                                <strong id="totalDamage">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="battle-actions">
+                            <button class="btn btn-attack" onclick="attackBoss()" id="attackBtn">
+                                <i class="fas fa-fist-raised"></i> Attack! (Complete a task to gain power)
+                            </button>
+                            <div class="battle-message" id="battleMessage"></div>
+                        </div>
+
+                        <div class="rewards-info">
+                            <h4><i class="fas fa-trophy"></i> Victory Rewards</h4>
+                            <ul>
+                                <li><i class="fas fa-star"></i> Achievement Badge</li>
+                                <li><i class="fas fa-medal"></i> Productivity Master Title</li>
+                                <li><i class="fas fa-crown"></i> New Boss Unlocked</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alarms Panel -->
+        <div id="alarmsPanel" class="alarms-panel">
+            <div class="alarms-header">
+                <h3><i class="fas fa-clock"></i> Alarms & Timers</h3>
+                <button class="btn btn-primary btn-sm" onclick="openAlarmDialog()">
+                    <i class="fas fa-plus"></i> Add Alarm
+                </button>
+                <button class="close-btn" onclick="toggleAlarms()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="alarms-content" id="alarmsContent">
+                <!-- Alarms will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Alarm Dialog Modal -->
+        <div id="alarmDialog" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="alarmDialogTitle">Create New Alarm</h3>
+                    <button class="close-btn" onclick="closeAlarmDialog()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="alarmForm" onsubmit="saveAlarm(event)">
+                    <div class="form-group">
+                        <label for="alarmLabel">Alarm Label *</label>
+                        <input type="text" id="alarmLabel" required placeholder="e.g., Morning Study Session">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alarmDescription">Description</label>
+                        <textarea id="alarmDescription" rows="2" placeholder="What's this alarm for?"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alarmTime">Time *</label>
+                            <input type="time" id="alarmTime" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="alarmSound">Sound *</label>
+                            <select id="alarmSound" required>
+                                <option value="bell">🔔 Bell</option>
+                                <option value="chime">🎵 Chime</option>
+                                <option value="buzz">📢 Buzz</option>
+                                <option value="ding">🔊 Ding</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alarmRepeat">Repeat *</label>
+                        <select id="alarmRepeat" required>
+                            <option value="once">Once</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekdays">Weekdays (Mon-Fri)</option>
+                            <option value="weekends">Weekends (Sat-Sun)</option>
+                            <option value="custom">Custom Days</option>
+                        </select>
+                    </div>
+
+                    <div id="customDaysGroup" class="form-group" style="display: none;">
+                        <label>Select Days</label>
+                        <div class="days-selector">
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="0">
+                                <span>Sun</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="1">
+                                <span>Mon</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="2">
+                                <span>Tue</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="3">
+                                <span>Wed</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="4">
+                                <span>Thu</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="5">
+                                <span>Fri</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="alarmDays" value="6">
+                                <span>Sat</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="reminder-toggle">
+                            <label for="alarmVibrate">Enable Vibration (on mobile)</label>
+                            <label class="switch">
+                                <input type="checkbox" id="alarmVibrate" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeAlarmDialog()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span id="alarmSubmitBtnText">Create Alarm</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>
